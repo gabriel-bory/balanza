@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Balanza · UI servida por el Core en localhost (ADR-002).
+     Diseño según las 10 heurísticas de Nielsen y los principios de
+     Norman: ver Ayuda dentro de la aplicación para el mapeo completo.
+     Accesibilidad WCAG 2.2 AA: foco visible, navegación por teclado,
+     ARIA en diálogo y toasts. Sin dependencias externas: offline-first. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Balanza · Núcleo contable</title>
+<link rel="stylesheet" href="estilos.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E5E56'/%3E%3Cpath d='M8 9h16M16 9v14' stroke='%23F6F5F1' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<!-- Salto directo al contenido (WCAG 2.4.1) -->
+<a class="salto" href="#vista">Saltar al contenido principal</a>
+<div class="app">
+  <!-- ══════ Navegación lateral: reconocimiento, no recuerdo (N6) ══════ -->
+  <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+    <div class="marca">
+      <div class="marca-icono" aria-hidden="true">⚖</div>
+      <div>
+        <div class="marca-nombre">Balanza</div>
+        <div class="marca-sub">núcleo contable</div>
+      </div>
+      <button class="btn-menu-cerrar" id="cerrar-menu" aria-label="Cerrar menú" title="Cerrar menú">✕</button>
+    </div>
+    <nav id="nav">
+      <div class="nav-grupo" aria-hidden="true">Operar</div>
+      <a href="#panel" data-vista="panel"><span class="ic" aria-hidden="true">◧</span>Panel</a>
+      <a href="#comprobantes" data-vista="comprobantes"><span class="ic" aria-hidden="true">▤</span>Comprobantes</a>
+      <a href="#nuevo" data-vista="nuevo"><span class="ic" aria-hidden="true">✚</span>Nuevo comprobante</a>
+      <div class="nav-grupo" aria-hidden="true">Vender y cobrar</div>
+      <a href="#facturas" data-vista="facturas"><span class="ic" aria-hidden="true">▦</span>Facturas</a>
+      <a href="#nuevafactura" data-vista="nuevafactura"><span class="ic" aria-hidden="true">✚</span>Nueva factura</a>
+      <a href="#cobros" data-vista="cobros"><span class="ic" aria-hidden="true">⇣</span>Cobros y pagos</a>
+      <a href="#finanzas" data-vista="finanzas"><span class="ic" aria-hidden="true">◈</span>Finanzas</a>
+      <div class="nav-grupo" aria-hidden="true">Analizar</div>
+      <a href="#cuentas" data-vista="cuentas"><span class="ic" aria-hidden="true">☰</span>Plan de cuentas</a>
+      <a href="#mayor" data-vista="mayor"><span class="ic" aria-hidden="true">▥</span>Mayor</a>
+      <a href="#informes" data-vista="informes"><span class="ic" aria-hidden="true">▨</span>Informes</a>
+      <div class="nav-grupo" aria-hidden="true">Ciclo contable</div>
+      <a href="#activos" data-vista="activos"><span class="ic" aria-hidden="true">▣</span>Activos fijos</a>
+      <a href="#nuevoactivo" data-vista="nuevoactivo"><span class="ic" aria-hidden="true">✚</span>Nuevo activo</a>
+      <a href="#inventario" data-vista="inventario"><span class="ic" aria-hidden="true">⊞</span>Inventario</a>
+      <a href="#nomina" data-vista="nomina"><span class="ic" aria-hidden="true">§</span>Nómina</a>
+      <a href="#cierre" data-vista="cierre"><span class="ic" aria-hidden="true">⟳</span>Cierre</a>
+      <a href="#tasas" data-vista="tasas"><span class="ic" aria-hidden="true">⇄</span>Tasas</a>
+      <a href="#sync" data-vista="sync"><span class="ic" aria-hidden="true">⇅</span>Sincronización</a>
+      <a href="#respaldo" data-vista="respaldo"><span class="ic" aria-hidden="true">⛁</span>Respaldo</a>
+      <div class="nav-grupo" aria-hidden="true">Supervisar</div>
+      <a href="#bitacora" data-vista="bitacora"><span class="ic" aria-hidden="true">⛓</span>Bitácora</a>
+      <a href="#validador" data-vista="validador"><span class="ic" aria-hidden="true">✓</span>Validador BDD</a>
+      <a href="#ayuda" data-vista="ayuda"><span class="ic" aria-hidden="true">?</span>Ayuda</a>
+    </nav>
+    <div class="sidebar-pie">
+      <div class="chip-offline" title="El núcleo opera localmente; la sincronización es diferida por paquetes (ADR-005)">
+        <span class="punto" aria-hidden="true"></span> Local · sincroniza por paquetes
+      </div>
+      <div class="version" id="version-core">Core v—</div>
+    </div>
+  </aside>
+  <div class="velo" id="velo" hidden></div>
+
+  <!-- ══════ Contenido ══════ -->
+  <main class="contenido" id="contenido">
+    <header class="barra">
+      <button class="btn-menu" id="abrir-menu" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="sidebar">
+        <span aria-hidden="true">☰</span><span class="btn-menu-texto">Menú</span>
+      </button>
+      <h1 id="titulo-vista">Panel</h1>
+      <div class="barra-derecha">
+        <!-- Identidad activa: usuario y rol de la sesión real (Bloque A.4) -->
+        <div class="identidad-usuario" id="identidad-usuario" hidden>
+          <span class="identidad-avatar" aria-hidden="true">×</span>
+          <span class="identidad-texto"><strong id="id-nombre"></strong><small id="id-rol"></small></span>
+          <button class="btn mini secundario" id="btn-clave" title="Cambiar mi clave de acceso">Clave</button>
+          <button class="btn mini secundario" id="btn-salir" title="Cerrar la sesión">Salir</button>
+        </div>
+        <label class="selector-usuario">
+          <span class="etq">Ejercicio</span>
+          <select id="selector-ejercicio" class="selector-ejercicio" title="Ejercicio contable activo" aria-label="Ejercicio contable activo"></select>
+        </label>
+      </div>
+    </header>
+    <div id="cargando" class="cargando" hidden role="status" aria-live="polite">
+      <span class="esqueleto" style="width:38%"></span>
+      <span class="esqueleto" style="width:62%"></span>
+      <span class="esqueleto" style="width:47%"></span>
+    </div>
+    <section id="vista" class="vista" aria-live="polite"><!-- las vistas se montan aquí --></section>
+  </main>
+</div>
+
+<!-- Toasts: visibilidad del estado del sistema (N1) -->
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<!-- Modal genérico (diálogo accesible: foco atrapado, Esc cierra, aria-modal) -->
+<div id="modal" class="modal-fondo oculto">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <h3 id="modal-titulo"></h3>
+    <div id="modal-cuerpo"></div>
+    <div class="modal-acciones">
+      <button class="btn secundario" id="modal-cancelar">Cancelar</button>
+      <button class="btn primario" id="modal-aceptar">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

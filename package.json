@@ -1,0 +1,13 @@
+{
+  "name": "balanza",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Contabilidad offline-first para MIPYMES cubanas · binario único Go + SQLite · E2E Playwright + axe-core",
+  "scripts": {
+    "e2e": "node scripts/e2e.js"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "1.57.0"
+  }
+}

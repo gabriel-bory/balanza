@@ -1,0 +1,20 @@
+# Binario compilado (se genera con go build; nunca se versiona)
+/balanza
+balanza.exe
+
+# Bases de datos locales y respaldos
+*.db
+*.db-wal
+*.db-shm
+*.bal
+*.json.bal
+
+# Secretos y entorno
+.env
+
+# Herramientas E2E (npm i)
+node_modules/
+
+# Sistema
+.DS_Store
+Thumbs.db
