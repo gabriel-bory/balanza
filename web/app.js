@@ -236,6 +236,9 @@ async function enrutador() {
     location.hash = "#login";
     return;
   }
+  // v0.2.2 · escena de vidrio: login y cambio de clave ocupan pantalla
+  // completa (sidebar y barra ocultos por estilos.css, capa Vidrio).
+  document.body.classList.toggle("en-login", vista === "login" || vista === "cambioclave");
   $$("#nav a").forEach((a) => a.classList.toggle("activo", a.dataset.vista === vista));
   $("#titulo-vista").textContent = TITULOS[vista] || "Balanza";
   const vistaFn = VISTAS[vista] || VISTAS.panel;
@@ -296,32 +299,70 @@ function indicarScroll() {
 const VISTAS = {};
 
 
-// ═══════════════ VISTA: Login (Bloque A.4 · WCAG 2.2 AA) ═══════════════
+// ═══════════════ VISTA: Login (Bloque A.4 · WCAG 2.2 AA · capa Vidrio v0.2.2) ═══════════════
+
+// escenaLogin — fondo con veladura + orbes de luz (una sola vez por vista).
+function escenaLogin() {
+  return `
+    <div class="login-escena" aria-hidden="true">
+      <div class="login-fondo"></div>
+      <div class="login-veladura"></div>
+      <div class="login-orbe o1"></div>
+      <div class="login-orbe o2"></div>
+      <div class="login-orbe o3"></div>
+    </div>`;
+}
 
 VISTAS.login = async () => {
   $("#vista").innerHTML = `
-    <div class="tarjeta login-tarjeta">
-      <div class="login-marca" aria-hidden="true">⚖</div>
-      <h2 style="margin:0">Iniciar sesión</h2>
-      <p style="color:var(--tinta-suave);margin:.3rem 0 1.2rem">Balanza · núcleo contable de la unidad</p>
-      <form id="form-login" novalidate>
-        <label class="campo">
-          <span>Usuario</span>
-          <input id="login-usuario" name="usuario" autocomplete="username" required
-                 autocapitalize="none" spellcheck="false" inputmode="text">
-        </label>
-        <label class="campo">
-          <span>Clave</span>
-          <input id="login-clave" name="clave" type="password" autocomplete="current-password" required>
-        </label>
-        <p class="login-error" id="login-error" role="alert" aria-live="polite"></p>
-        <button class="btn primario btn-block" type="submit" id="login-entrar">Entrar</button>
-      </form>
-      <p class="login-nota" id="login-nota">La sesión queda firmada en esta instalación (cookie HttpOnly).
-        5 intentos fallidos bloquean la cuenta 15 minutos.</p>
+    ${escenaLogin()}
+    <div class="login-envoltura">
+      <div class="login-columna">
+        <div class="login-tarjeta">
+          <div class="login-marca-fila">
+            <div class="login-marca" aria-hidden="true">⚖</div>
+            <div>
+              <div class="titulo">Balanza</div>
+              <div class="subtitulo">núcleo contable offline de la unidad</div>
+            </div>
+          </div>
+          <h2>Iniciar sesión</h2>
+          <p class="login-lema">El libro queda firmado en esta instalación: cada
+            comprobante sellado, cada sesión con caducidad.</p>
+          <form id="form-login" novalidate>
+            <label class="campo">
+              <span>Usuario</span>
+              <input id="login-usuario" name="usuario" autocomplete="username" required
+                     autocapitalize="none" spellcheck="false" inputmode="text" placeholder="admin">
+            </label>
+            <label class="campo">
+              <span>Clave</span>
+              <span class="clave-envoltura">
+                <input id="login-clave" name="clave" type="password" autocomplete="current-password" required placeholder="••••••••••">
+                <button class="btn-ver-clave" type="button" id="ver-clave" aria-label="Mostrar la clave"
+                        aria-pressed="false" title="Mostrar u ocultar la clave">👁</button>
+              </span>
+            </label>
+            <p class="login-error" id="login-error" role="alert" aria-live="polite"></p>
+            <button class="btn btn-block" type="submit" id="login-entrar">Entrar</button>
+          </form>
+          <p class="login-nota">Sesión firmada con cookie HttpOnly · 5 intentos fallidos
+            bloquean la cuenta 15 minutos · clave guardada con argon2id.</p>
+        </div>
+        <p class="login-pie">Balanza · binario único Go + SQLite WAL · opera sin red</p>
+      </div>
     </div>`;
   const $err = $("#login-error");
   setTimeout(() => $("#login-usuario").focus(), 50);
+  // Mostrar/ocultar la clave (controlado, accesible: aria-pressed).
+  $("#ver-clave").onclick = () => {
+    const $c = $("#login-clave"), $b = $("#ver-clave");
+    const visible = $c.type === "password";
+    $c.type = visible ? "text" : "password";
+    $b.setAttribute("aria-pressed", String(visible));
+    $b.setAttribute("aria-label", visible ? "Ocultar la clave" : "Mostrar la clave");
+    $c.focus();
+  };
   $("#form-login").onsubmit = async (ev) => {
     ev.preventDefault();
     $err.textContent = "";
@@ -359,27 +400,51 @@ VISTAS.cambioclave = async () => {
   if (!SESION) { location.hash = "#login"; return; }
   const obligatorio = SESION.debe_cambiar_clave;
   $("#vista").innerHTML = `
-    <div class="tarjeta login-tarjeta">
-      <h2 style="margin:0">Cambiar clave</h2>
-      <p style="color:var(--tinta-suave);margin:.3rem 0 1.2rem">${
-        obligatorio
-        ? "Es su primer inicio de sesión: establezca una clave propia para continuar."
-        : "Elija una clave distinta de la actual (mínimo 10 caracteres)."}</p>
-      <form id="form-clave" novalidate>
-        <label class="campo"><span>Clave actual</span>
-          <input id="clave-actual" type="password" autocomplete="current-password" required></label>
-        <label class="campo"><span>Clave nueva</span>
-          <input id="clave-nueva" type="password" autocomplete="new-password" minlength="10" required
-                 aria-describedby="clave-ayuda"></label>
-        <p class="login-nota" id="clave-ayuda">Mínimo 10 caracteres, distinta de la actual. Se guarda con argon2id.</p>
-        <label class="campo"><span>Repita la clave nueva</span>
-          <input id="clave-nueva2" type="password" autocomplete="new-password" required></label>
-        <p class="login-error" id="clave-error" role="alert" aria-live="polite"></p>
-        <button class="btn primario btn-block" type="submit" id="clave-guardar">Guardar clave</button>
-      </form>
+    ${escenaLogin()}
+    <div class="login-envoltura">
+      <div class="login-columna">
+        <div class="login-tarjeta">
+          <div class="login-marca-fila">
+            <div class="login-marca" aria-hidden="true">🔐</div>
+            <div>
+              <div class="titulo">Seguridad de la clave</div>
+              <div class="subtitulo">cambio protegido con argon2id</div>
+            </div>
+          </div>
+          <h2>Cambiar clave</h2>
+          <p class="login-lema">${
+            obligatorio
+            ? "Es su primer inicio de sesión: establezca una clave propia para continuar."
+            : "Elija una clave distinta de la actual (mínimo 10 caracteres)."}</p>
+          <form id="form-clave" novalidate>
+            <label class="campo"><span>Clave actual</span>
+              <input id="clave-actual" type="password" autocomplete="current-password" required></label>
+            <label class="campo"><span>Clave nueva</span>
+              <span class="clave-envoltura">
+                <input id="clave-nueva" type="password" autocomplete="new-password" minlength="10" required
+                       aria-describedby="clave-ayuda" placeholder="mínimo 10 caracteres">
+                <button class="btn-ver-clave" type="button" id="ver-clave-nueva" aria-label="Mostrar la clave nueva"
+                        aria-pressed="false" title="Mostrar u ocultar la clave nueva">👁</button>
+              </span></label>
+            <p class="login-nota" id="clave-ayuda">Mínimo 10 caracteres, distinta de la actual. Se guarda con argon2id.</p>
+            <label class="campo"><span>Repita la clave nueva</span>
+              <input id="clave-nueva2" type="password" autocomplete="new-password" required></label>
+            <p class="login-error" id="clave-error" role="alert" aria-live="polite"></p>
+            <button class="btn btn-block" type="submit" id="clave-guardar">Guardar clave</button>
+          </form>
+        </div>
+        <p class="login-pie">${obligatorio ? "Cambio obligatorio en el primer arranque de cada cuenta" : "Puede cambiar su clave cuando lo necesite"}</p>
+      </div>
     </div>`;
   const $err = $("#clave-error");
   setTimeout(() => $("#clave-actual").focus(), 50);
+  $("#ver-clave-nueva").onclick = () => {
+    const $c = $("#clave-nueva"), $b = $("#ver-clave-nueva");
+    const visible = $c.type === "password";
+    $c.type = visible ? "text" : "password";
+    $b.setAttribute("aria-pressed", String(visible));
+    $b.setAttribute("aria-label", visible ? "Ocultar la clave nueva" : "Mostrar la clave nueva");
+  };
   $("#form-clave").onsubmit = async (ev) => {
     ev.preventDefault();
     $err.textContent = "";
@@ -616,7 +681,7 @@ VISTAS.panel = async () => {
     <td><span class="chip ${c.estado}">${c.estado}</span></td></tr>`).join("");
 
   $("#vista").innerHTML = `
-    <div class="rejilla kpis">
+    <div class="rejilla kpis kpis-3">
       <div class="tarjeta"><div class="kpi-valor">${p.comprobantes_periodo}</div>
         <div class="kpi-etiqueta">comprobantes de ${esc(p.periodo_actual)}</div>
         <div class="kpi-pie">${p.comprobantes_anio} en el ejercicio ${esc(p.ejercicio)}</div></div>

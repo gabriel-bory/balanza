@@ -96,8 +96,11 @@ El binario compilado nunca se versiona: `go build` lo genera en un paso y
 Además del binario local hay una **demo interactiva en línea**
 (`https://gabriel-bory.github.io/balanza/demo/`, también publicada por
 Netlify): réplica fiel de esta misma UI con una **instantánea real de la
-API** — panel, Kardex, nómina con enmascaramiento por rol y AFT — tomada del
-binario v0.2.1. La autenticación del demo acepta `admin` / `Admin1234!`.
+API** — panel, libro diario explorable, facturas y cartera con documento,
+informes financieros en pestañas, Kardex, nómina con enmascaramiento por
+rol, AFT y cierre — tomada del binario v0.2.2, más un **flujo de trabajo
+guiado** de ocho tareas que recorre el ciclo contable completo. La
+autenticación del demo acepta `admin` / `Admin1234!`.
 En una instalación real cambie ambas claves en el primer uso (SECURITY.md).
 
 El escenario sembrado es la empresa piloto **Cafetería El Faro**: ejercicio

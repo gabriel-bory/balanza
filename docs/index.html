@@ -64,8 +64,9 @@
         </p>
         <p class="nota-silenciosa">
           Demo interactiva en línea: <code>admin</code> / <code>Admin1234!</code> — instantánea real
-          del escenario «Cafetería El Faro» (Core v0.2.1). El binario añade 6 usuarios por rol
-          con clave inicial <code>Balanza*2026</code> y cambio obligatorio.
+          del escenario «Cafetería El Faro» (Core v0.2.2) con ocho vistas y flujo de trabajo
+          guiado. El binario añade 6 usuarios por rol con clave inicial
+          <code>Balanza*2026</code> y cambio obligatorio.
         </p>
       </div>
     </section>
@@ -124,8 +125,8 @@
         propio binario.</p>
         <div class="galeria">
           <figure>
-            <img src="img/login.png" alt="Pantalla de entrada con autenticación por usuario y clave" loading="lazy" width="1280" height="800">
-            <figcaption><strong>Entrada</strong> — autenticación real (argon2id) y cambio de clave obligatorio.</figcaption>
+            <img src="img/login.png" alt="Pantalla de entrada con tarjeta de vidrio esmerilado sobre fondo con balanza dorada" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Entrada</strong> — glassmorphism sobre imagen propia: autenticación real (argon2id) y cambio de clave obligatorio.</figcaption>
           </figure>
           <figure>
             <img src="img/panel.png" alt="Panel de control con indicadores del ejercicio y accesos directos" loading="lazy" width="1280" height="1452">
@@ -154,6 +155,22 @@
           <figure>
             <img src="img/cierre.png" alt="Ciclo de cierre mensual guiado con checklist y estados NCIF" loading="lazy" width="1280" height="974">
             <figcaption><strong>Cierre</strong> — checklist guiado, cancelación y congelamiento.</figcaption>
+          </figure>
+          <figure>
+            <img src="img/comprobantes.png" alt="Libro diario con comprobante abierto mostrando movimientos y sello encadenado" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Libro diario</strong> — cada comprobante explorable con sus movimientos y sello SHA-256 (demo).</figcaption>
+          </figure>
+          <figure>
+            <img src="img/facturas.png" alt="Facturas con matriz de antigüedad de la cartera y documento imprimible" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Facturas y cartera</strong> — bandas de antigüedad, cobros y documento con asiento (demo).</figcaption>
+          </figure>
+          <figure>
+            <img src="img/informes.png" alt="Informes financieros con pestañas de sumas y saldos, resultados, balance y flujo de caja" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Informes</strong> — sumas y saldos, resultados, balance y flujo de caja en pestañas (demo).</figcaption>
+          </figure>
+          <figure>
+            <img src="img/tareas.png" alt="Panel flotante del flujo de trabajo guiado con ocho tareas del ciclo contable" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Flujo guiado</strong> — ocho tareas que recorren el ciclo contable completo (demo).</figcaption>
           </figure>
           <figure class="figura-movil">
             <img src="img/movil.png" alt="Versión móvil a 390 píxeles con el menú lateral desplegado" loading="lazy" width="390" height="844">
@@ -205,6 +222,7 @@
           <div><dt>Pruebas Go</dt><dd data-num>60/60</dd></div>
           <div><dt>Escenarios Gherkin</dt><dd data-num>48</dd></div>
           <div><dt>E2E Playwright</dt><dd data-num>76/76</dd></div>
+          <div><dt>E2E de la demo</dt><dd data-num>40/40</dd></div>
           <div><dt>golangci-lint</dt><dd data-num>0</dd></div>
           <div><dt>govulncheck</dt><dd data-num>0 CVE</dd></div>
           <div><dt>TABLE SCAN</dt><dd data-num>0</dd></div>

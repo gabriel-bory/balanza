@@ -22,9 +22,20 @@
   --error-suave: #F9E8E6;
   --borde: #E4E1D8;
   --borde-fuerte: #CFCBBF;
-  --radio: 10px;
+  --radio: 12px;
   --sombra: 0 1px 3px rgba(28, 43, 40, .07), 0 4px 14px rgba(28, 43, 40, .05);
   --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  /* v0.2.2 · capa de diseño «Vidrio» (glassmorphism + imagen de fondo) */
+  --primario-grad: linear-gradient(135deg, #12806F 0%, #0E5E56 48%, #0A463F 100%);
+  --acento-claro: #E8A54B;
+  --vidrio-relleno: rgba(255, 255, 255, .09);
+  --vidrio-relleno-fuerte: rgba(255, 255, 255, .13);
+  --vidrio-borde: rgba(255, 255, 255, .22);
+  --vidrio-borde-fuerte: rgba(255, 255, 255, .38);
+  --sombra-media: 0 2px 6px rgba(16, 34, 30, .07), 0 10px 28px rgba(16, 34, 30, .09);
+  --sombra-vidrio: 0 8px 32px rgba(2, 20, 17, .38), 0 24px 70px -12px rgba(2, 20, 17, .55);
+  --sombra-primario: 0 6px 20px -6px rgba(14, 94, 86, .55);
+  --transicion: .18s cubic-bezier(.4, 0, .2, .1);
 }
 
 * { box-sizing: border-box; }
@@ -33,7 +44,10 @@ body {
   font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, sans-serif;
   background: var(--papel);
   color: var(--tinta);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+::selection { background: rgba(14, 94, 86, .18); }
 
 /* Foco visible siempre (WCAG 2.4.7) */
 :focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; border-radius: 4px; }
@@ -117,7 +131,14 @@ select {
 /* ───────── Tarjetas y rejillas ───────── */
 .rejilla { display: grid; gap: 16px; }
 .rejilla > * { min-width: 0; } /* el scroll interno manda: nunca infla la pista */
-.rejilla.kpis { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+/* v0.2.2: minmax con min(100%,…) — móvil seguro (una columna sin desbordes)
+   y filas sin huecos: 260px ⇒ 3 por fila en escritorio. */
+.rejilla.kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+/* Rejillas de KPI con cuenta exacta (evita la «silla vacía» de auto-fit):
+   kpis-3 ⇒ 3 columnas fijas (panel: 6 tarjetas = 2 filas limpias)
+   kpis-4 ⇒ 4 columnas (nómina, informes) */
+.rejilla.kpis.kpis-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.rejilla.kpis.kpis-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .tarjeta {
   background: var(--superficie); border: 1px solid var(--borde);
   border-radius: var(--radio); padding: 16px 18px; box-shadow: var(--sombra);
@@ -516,12 +537,348 @@ input[type="date"] { color-scheme: light; }
   border-radius: 8px;
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   v0.2.2 · CAPA DE DISEÑO «VIDRIO» — rediseño visual profesional
+   ─────────────────────────────────────────────────────────────────────────
+   Referencias de la disciplina UI/UX moderna aplicadas aquí (ver docs):
+   · Glassmorphism real: backdrop-filter blur + saturate, borde luminoso y
+     doble sombra (Glassmorphism Design System, Michal Malewicz).
+   · Profundidad en capas de Material 3 + elevación por interacción.
+   · Estados de transición unificados (.18s, curva estándar) — «motion
+     explains UI» (Material motion), desactivados con reduced-motion.
+   · Contraste WCAG 2.2 AA mantenido en todos los nuevos pares de color.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ───────── Barras de desplazamiento discretas (pulido perceptible) ───────── */
+* { scrollbar-width: thin; scrollbar-color: #C7C3B6 transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: #C7C3B6; border-radius: 999px; border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: #AFAA99; background-clip: padding-box; border: 2px solid transparent; }
+
+/* ───────── Navegación lateral: profundidad y jerarquía ───────── */
+.sidebar {
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(232, 165, 75, .10), transparent 55%),
+    linear-gradient(180deg, #0B4F48 0%, #0A463F 55%, #083832 100%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .06);
+}
+.marca { padding: 20px 18px 16px; }
+.marca-icono {
+  background: var(--primario-grad);
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+  border-radius: 10px;
+}
+#nav a {
+  margin: 1px 10px; padding: 8px 12px; border-radius: 9px;
+  border-left: 0; position: relative;
+  transition: background var(--transicion), color var(--transicion);
+}
+#nav a::before {
+  content: ""; position: absolute; left: -10px; top: 20%; bottom: 20%; width: 3px;
+  border-radius: 3px; background: var(--acento-claro);
+  opacity: 0; transform: scaleY(.3); transition: opacity var(--transicion), transform var(--transicion);
+}
+#nav a:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+#nav a.activo {
+  background: linear-gradient(90deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .06));
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 10px -4px rgba(0, 0, 0, .5);
+}
+#nav a.activo::before { opacity: 1; transform: scaleY(1); }
+#nav a .ic { font-size: 14px; }
+.nav-grupo { padding: 18px 22px 5px; }
+
+/* ───────── Barra superior: vidrio claro con desenfoque ───────── */
+.barra {
+  background: rgba(255, 255, 255, .82);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid rgba(207, 203, 191, .65);
+  box-shadow: 0 1px 12px rgba(28, 43, 40, .04);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .barra { background: #FFFFFF; } /* respaldo sólido sin desenfoque */
+}
+
+/* ───────── Botones: gradiente, elevación y respuesta táctil ───────── */
+.btn { transition: background var(--transicion), box-shadow var(--transicion), transform var(--transicion), filter var(--transicion); }
+.btn.primario {
+  background: var(--primario-grad);
+  box-shadow: var(--sombra-primario), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.btn.primario:hover:not(:disabled) {
+  filter: brightness(1.08); transform: translateY(-1px);
+  box-shadow: 0 10px 24px -8px rgba(14, 94, 86, .65), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.btn.primario:active:not(:disabled) { transform: translateY(0); filter: brightness(.97); }
+.btn.secundario:hover { background: #F2F1EC; box-shadow: var(--sombra); }
+.btn:focus-visible { outline: 2px solid var(--acento-claro); outline-offset: 2px; }
+
+/* ───────── Tarjetas: línea de luz superior y elevación al pasar ───────── */
+.tarjeta {
+  position: relative;
+  box-shadow: var(--sombra-media);
+  transition: box-shadow var(--transicion), transform var(--transicion);
+}
+.tarjeta::before {
+  content: ""; position: absolute; inset: 0 12% auto; height: 1px; border-radius: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent);
+  pointer-events: none;
+}
+.tarjeta:hover { box-shadow: 0 4px 10px rgba(16, 34, 30, .07), 0 18px 44px rgba(16, 34, 30, .12); }
+.rejilla.kpis .tarjeta { overflow: hidden; }
+.rejilla.kpis .tarjeta::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(180deg, var(--primario), rgba(14, 94, 86, 0));
+  opacity: .75;
+}
+.rejilla.kpis .tarjeta.alerta::after {
+  background: linear-gradient(180deg, var(--error), rgba(179, 38, 30, 0));
+}
+.kpi-valor {
+  background: linear-gradient(120deg, #16352F 20%, #0E5E56 90%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  font-size: 26px;
+}
+.tarjeta.alerta .kpi-valor {
+  background: none; -webkit-text-fill-color: var(--error); color: var(--error);
+}
+
+/* ───────── Tablas: encabezado con profundidad sutil ───────── */
+th {
+  background: linear-gradient(180deg, #FDFDFB, #F7F6F1);
+  border-bottom: 1px solid var(--borde-fuerte);
+}
+tbody tr { transition: background .12s; }
+
+/* ───────── Toasts: vidrio oscuro ───────── */
+.toast {
+  background: rgba(18, 32, 28, .88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 12px 36px rgba(2, 20, 17, .35);
+  border-radius: 12px;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .toast { background: #1C2B28; }
+}
+
+/* ───────── Modal: elevación y entrada suave ───────── */
+.modal {
+  box-shadow: 0 12px 44px rgba(2, 20, 17, .28), 0 32px 90px -20px rgba(2, 20, 17, .35);
+  animation: modal-entra .2s cubic-bezier(.34, 1.4, .64, 1);
+}
+@keyframes modal-entra {
+  from { transform: translateY(10px) scale(.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v0.2.2 · ESCENA DE ACCESO: imagen de fondo + tarjeta de vidrio
+   ─────────────────────────────────────────────────────────────────────────
+   Pantalla completa (sidebar y barra ocultos): fotografía oscura con veladura
+   petróleo→transparente, orbes de luz ámbar y la tarjeta central de vidrio
+   esmerilado (blur 22px · saturación 150 % · borde luminoso · doble sombra).
+   El texto sobre vidrio es blanco con contraste AA garantizado por la
+   veladura oscura bajo la tarjeta. Respaldo sólido sin backdrop-filter.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+body.en-login { background: #07211D; overflow-x: hidden; }
+body.en-login .app { grid-template-columns: 1fr; }
+body.en-login .sidebar,
+body.en-login .barra,
+body.en-login .velo,
+body.en-login #cargando { display: none !important; }
+
+.login-escena { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #07211D; }
+.login-fondo {
+  position: absolute; inset: -4%; background: url("fondo-login.jpg") 62% center / cover no-repeat;
+  animation: fondo-pan 60s ease-in-out infinite alternate;
+}
+@keyframes fondo-pan {
+  from { transform: scale(1.02) translateX(-0.6%); }
+  to { transform: scale(1.06) translateX(0.6%); }
+}
+.login-veladura {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(90% 70% at 70% 20%, rgba(7, 33, 29, 0) 0%, rgba(7, 33, 29, .55) 100%),
+    linear-gradient(180deg, rgba(7, 33, 29, .34) 0%, rgba(7, 33, 29, .18) 40%, rgba(6, 26, 23, .72) 100%);
+}
+.login-orbe {
+  position: absolute; border-radius: 50%; filter: blur(70px);
+  animation: orbe-flota 14s ease-in-out infinite alternate;
+}
+.login-orbe.o1 { width: 440px; height: 440px; left: -120px; top: -100px; background: rgba(18, 128, 111, .58); opacity: .75; }
+.login-orbe.o2 { width: 360px; height: 360px; right: -90px; bottom: -70px; background: rgba(200, 125, 46, .38); opacity: .68; animation-delay: -7s; }
+.login-orbe.o3 { width: 260px; height: 260px; left: 34%; top: 56%; background: rgba(232, 165, 75, .22); opacity: .55; animation-delay: -3.5s; }
+@keyframes orbe-flota { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(28px, 22px, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .login-fondo, .login-orbe { animation: none; }
+}
+
+.login-envoltura {
+  position: relative; z-index: 1;
+  min-height: 100dvh; display: grid; place-items: center;
+  padding: clamp(16px, 4vh, 48px) 16px;
+}
+.login-columna { width: min(412px, 100%); }
+
+/* Tarjeta de vidrio esmerilado */
+.login-tarjeta {
+  max-width: 100%;
+  padding: clamp(24px, 5vw, 36px);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .065) 55%, rgba(255, 255, 255, .045) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  backdrop-filter: blur(26px) saturate(1.6);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: var(--sombra-vidrio), inset 0 1px 0 var(--vidrio-borde-fuerte);
+  color: #F2F7F5;
+  animation: login-entra .5s cubic-bezier(.3, 1.2, .5, 1);
+}
+@keyframes login-entra {
+  from { transform: translateY(14px) scale(.985); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+/* Destello especular diagonal: el vidrio «brilla» aunque el fondo detrás
+   sea liso (afordancia de material, no solo de color). */
+.login-tarjeta::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(118deg, transparent 28%, rgba(255, 255, 255, .085) 44%,
+    rgba(255, 255, 255, .02) 52%, transparent 66%);
+}
+@media (prefers-reduced-motion: reduce) { .login-tarjeta { animation: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .login-tarjeta { background: rgba(9, 42, 37, .93); } /* respaldo opaco */
+}
+
+.login-marca-fila { display: flex; align-items: center; gap: 13px; margin-bottom: 20px; }
+.login-marca {
+  width: 54px; height: 54px; border-radius: 16px; font-size: 27px;
+  background: var(--primario-grad); color: #F6F5F1;
+  display: grid; place-items: center; flex-shrink: 0;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.login-marca-fila .titulo { font-size: 24px; font-weight: 750; letter-spacing: .3px; line-height: 1.1; }
+.login-marca-fila .subtitulo { font-size: 12.5px; color: rgba(242, 247, 245, .72); margin-top: 2px; }
+.login-tarjeta h2 { margin: 0 0 4px; font-size: 20px; color: #fff; }
+.login-lema { margin: 0 0 22px; font-size: 13.5px; color: rgba(242, 247, 245, .78); }
+
+/* Campos de vidrio */
+.login-tarjeta .campo { gap: 6px; margin-bottom: 14px; }
+.login-tarjeta .campo span { font-size: 12px; font-weight: 650; color: rgba(242, 247, 245, .82); letter-spacing: .04em; text-transform: uppercase; }
+.login-tarjeta input {
+  min-height: 48px; padding: 10px 14px; width: 100%;
+  border-radius: 12px; font-size: 15px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .2);
+  color: #FFFFFF;
+  transition: background var(--transicion), border-color var(--transicion), box-shadow var(--transicion);
+}
+.login-tarjeta input::placeholder { color: rgba(242, 247, 245, .62); }
+.login-tarjeta input:hover { background: rgba(255, 255, 255, .11); }
+.login-tarjeta input:focus-visible {
+  outline: none; background: rgba(255, 255, 255, .14);
+  border-color: rgba(255, 255, 255, .65);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .14);
+}
+.clave-envoltura { position: relative; }
+.clave-envoltura input { padding-right: 50px; }
+.btn-ver-clave {
+  position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 9px; border: 0; cursor: pointer;
+  background: transparent; color: rgba(242, 247, 245, .75);
+  display: grid; place-items: center; font-size: 16px;
+  transition: background var(--transicion), color var(--transicion);
+}
+.btn-ver-clave:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+.btn-ver-clave:focus-visible { outline: 2px solid var(--acento-claro); outline-offset: 1px; }
+
+.login-error {
+  display: flex; align-items: center; gap: 8px;
+  color: #FFD4CF; font-size: 13.5px; min-height: 20px; margin: 4px 0 10px;
+}
+.login-tarjeta .login-error:not(:empty) {
+  background: rgba(179, 38, 30, .3); border: 1px solid rgba(255, 122, 111, .4);
+  border-radius: 10px; padding: 9px 12px;
+}
+
+.login-tarjeta .btn-block {
+  min-height: 48px; font-size: 15px; border-radius: 12px; justify-content: center;
+  background: linear-gradient(135deg, #E8A54B 0%, #C77D2E 100%);
+  color: #241505; font-weight: 700; letter-spacing: .01em;
+  box-shadow: 0 8px 22px -8px rgba(200, 125, 46, .75), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.login-tarjeta .btn-block:hover:not(:disabled) {
+  filter: brightness(1.07); transform: translateY(-1px);
+  box-shadow: 0 12px 28px -8px rgba(200, 125, 46, .8), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.login-tarjeta .btn-block:disabled { filter: saturate(.5) brightness(.85); }
+
+/* Nota del demo: SOLO dentro de la tarjeta de vidrio es clara; en las vistas
+   claras del panel/inventario sigue siendo tinta suave (regla base intacta). */
+.login-tarjeta .login-nota {
+  color: rgba(242, 247, 245, .72); font-size: 11.5px; margin: 14px 0 0; line-height: 1.5;
+}
+.login-tarjeta .btn-block:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, .85); outline-offset: 2px;
+}
+.login-tarjeta .login-pista {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 18px 0 4px; padding: 11px 14px;
+  background: linear-gradient(120deg, rgba(232, 165, 75, .16), rgba(255, 255, 255, .05));
+  border: 1px solid rgba(232, 165, 75, .35);
+  border-radius: 12px; font-size: 12.5px; color: rgba(242, 247, 245, .88);
+}
+.login-tarjeta .login-pista b { color: #FFD9A0; font-family: var(--mono); font-weight: 650; }
+.login-pie {
+  text-align: center; margin: 18px 0 0; font-size: 11.5px;
+  color: rgba(242, 247, 245, .72);
+}
+.login-pie a { color: rgba(255, 217, 160, .85); }
+
+/* Escena también para el cambio de clave (modo enfoque de seguridad) */
+body.en-login .login-envoltura { min-height: 100dvh; }
+@media (max-width: 480px) {
+  .login-orbe { filter: blur(48px); opacity: .4; }
+  .login-tarjeta { border-radius: 20px; }
+}
+
+/* ───────── Ajustes de la capa Vidrio en vistas ya existentes ───────── */
+.estado-cuadre.ok { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.chip { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); }
+.pista-scroll .pista-texto { border-radius: 999px; }
+.mes-chip { transition: transform var(--transicion), box-shadow var(--transicion); }
+.mes-chip:hover { transform: translateY(-1px); box-shadow: var(--sombra); }
+
+/* Cabecera de detalle: etiqueta encima del valor (bloque, sin choques). */
+.detalle-dato .etq { display: block; }
+.detalle-dato .val { display: block; }
+
+/* Impresión: la escena de acceso nunca se imprime */
+@media print { .login-escena, .login-envoltura { display: none !important; } }
+
+/* ───────── Utilidad de accesibilidad: texto solo para lectores ───────── */
+/* caption.sr-only da nombre accesible a las tablas sin ocupar píxeles. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  padding: 0; border: 0; clip: rect(0 0 0 0); clip-path: inset(50%);
+  overflow: hidden; white-space: nowrap;
+}
+
 
 /* ═════════════════════════════════════════════════════════════════
    Reglas propias del demo (añadidas sobre la copia exacta del Core)
    ═════════════════════════════════════════════════════════════════ */
-/* ═══ Solo estilos propios del demo (todo lo demás es la hoja del Core) ═══
-   .chip-demo — variante «instantánea» del chip offline del sidebar. */
+
+/* .chip-demo — variante «instantánea» del chip offline del sidebar. */
 .chip-demo {
   display: flex; align-items: center; gap: 8px;
   margin: 0 14px 8px; padding: 7px 12px;
@@ -551,3 +908,185 @@ input[type="date"] { color-scheme: light; }
   background: var(--error-suave, #F7E3E1); color: var(--error, #A32017);
   border-radius: 6px; padding: 2px 7px; font-size: 12px; white-space: nowrap;
 }
+
+/* ── v0.2.2 · Pestañas de los informes financieros ── */
+.pestanas {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  border-bottom: 2px solid var(--borde, #E3E0D8);
+  margin-bottom: 14px; padding-bottom: 0;
+}
+.pest {
+  font: inherit; font-weight: 600; font-size: 13px;
+  padding: 9px 14px; min-height: 38px; cursor: pointer;
+  background: transparent; color: var(--tinta-suave);
+  border: 0; border-bottom: 3px solid transparent;
+  margin-bottom: -2px; border-radius: 8px 8px 0 0;
+  transition: color var(--transicion, .18s), background var(--transicion, .18s),
+    border-color var(--transicion, .18s);
+}
+.pest:hover { color: var(--tinta); background: rgba(14, 94, 86, .06); }
+.pest.activa {
+  color: var(--primario); border-bottom-color: var(--primario);
+  background: var(--primario-suave, #E3EFED);
+}
+.pest:focus-visible { outline: 2px solid var(--acento-claro, #E8A54B); outline-offset: -2px; }
+
+/* ── v0.2.2 · Libro diario: lista arriba, detalle abajo (una columna: la
+   tabla nunca se estrecha y los importes no se truncan) ── */
+.vista-comprobantes { grid-template-columns: 1fr; margin-top: 16px; align-items: start; }
+tr.elegida > td { background: var(--primario-suave, #E3EFED) !important; }
+tr.elegida > td:first-child { box-shadow: inset 3px 0 0 var(--primario); }
+
+/* ── v0.2.2 · Filtros de la facturación ── */
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+/* ── v0.2.2 · Nombre largo en matrices: elipsis, sin filas de 3 líneas ── */
+.matriz-bandas td:nth-child(2) {
+  max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ── v0.2.2 · El FAB del flujo guiado nunca tapa la última fila: la vista
+   reserva aire inferior en el demo (el Core no tiene FAB). ── */
+.vista { padding-bottom: 88px; }
+
+/* ── v0.2.2 · Chips del stepper de cierre: sin encogerse contra el borde ── */
+.paso > .chip { flex: none; margin-left: 8px; }
+
+/* ── v0.2.2 · Flujo de trabajo guiado (botón flotante + panel) ── */
+/* [hidden] SIEMPRE gana: el display del componente no puede desenfocarlo
+   (regla que el login respetaba y el FAB olvidaba: bug corregido). */
+.btn-tareas[hidden], .panel-tareas[hidden], .velo-tareas[hidden] { display: none !important; }
+
+/* Velo tenue bajo el panel: separa el diálogo del contenido (con blur
+   suave) y atenúa el FAB que lo abrió (una sola affordance visible). */
+.velo-tareas {
+  position: fixed; inset: 0; z-index: 46;
+  background: rgba(7, 33, 29, .48);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: velo-entra .2s ease-out;
+}
+@keyframes velo-entra { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .velo-tareas { animation: none; } }
+
+.btn-tareas {
+  position: fixed; left: 20px; bottom: 20px; z-index: 45;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 16px 9px 10px; min-height: 54px;
+  border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px;
+  background: linear-gradient(135deg, #12806F 0%, #0A463F 100%);
+  color: #fff; font: inherit; font-weight: 650; font-size: 13.5px;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -8px rgba(4, 40, 35, .65), inset 0 1px 0 rgba(255, 255, 255, .22);
+  transition: transform var(--transicion, .18s), box-shadow var(--transicion, .18s), filter var(--transicion, .18s);
+}
+.btn-tareas:hover { transform: translateY(-2px); filter: brightness(1.08);
+  box-shadow: 0 14px 34px -8px rgba(4, 40, 35, .7), inset 0 1px 0 rgba(255, 255, 255, .22); }
+.btn-tareas:focus-visible { outline: 3px solid var(--acento-claro, #E8A54B); outline-offset: 2px; }
+.btn-tareas.terminado {
+  background: linear-gradient(135deg, #2E7D32 0%, #1E5B22 100%);
+}
+/* Abajo-IZQUIERDA: a la derecha viven los importes de las tablas; el FAB
+   nunca debe tapar datos. En móvil el drawer ya ocupa la izquierda: baja. */
+@media (max-width: 900px) { .btn-tareas { left: 12px; bottom: 12px; } }
+@media (max-width: 480px) {
+  .btn-tareas { padding: 8px 12px 8px 8px; }
+  .btn-tareas-texto { display: none; } /* móvil: solo el anillo de progreso */
+}
+
+.panel-tareas {
+  position: fixed; right: 20px; bottom: 86px; z-index: 47;
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(640px, calc(100dvh - 110px));
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 18px;
+  /* Vidrio oscuro casi opaco (.97): el texto del fondo NO atraviesa; el
+     desenfoque queda solo para el borde esmerilado (fallo corregido). */
+  background: linear-gradient(165deg, rgba(17, 58, 52, .97), rgba(8, 37, 32, .97));
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: 0 16px 48px rgba(2, 20, 17, .5), 0 36px 90px -12px rgba(2, 20, 17, .65),
+    inset 0 1px 0 rgba(255, 255, 255, .16);
+  color: #F2F7F5;
+  animation: modal-entra .22s cubic-bezier(.34, 1.4, .64, 1);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel-tareas { background: #0C3E38; } /* respaldo opaco sin desenfoque */
+}
+@media (prefers-reduced-motion: reduce) { .panel-tareas { animation: none; } }
+@media (max-width: 480px) { .panel-tareas { right: 12px; bottom: 78px; } }
+
+.panel-tareas-cab {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 16px 12px; border-bottom: 1px solid rgba(255, 255, 255, .16);
+}
+.panel-tareas-cab strong { font-size: 15px; }
+.tareas-sub { display: block; font-size: 11.5px; color: rgba(242, 247, 245, .7); font-weight: 400; }
+.btn-tareas-cerrar {
+  margin-left: auto; width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .1);
+  color: #F2F7F5; font-size: 15px; cursor: pointer; display: grid; place-items: center;
+  transition: background .15s, transform .15s;
+}
+.btn-tareas-cerrar:hover { background: rgba(255, 255, 255, .2); transform: scale(1.05); }
+.btn-tareas-cerrar:focus-visible { outline: 2px solid var(--acento-claro, #E8A54B); }
+
+#panel-tareas-cuerpo { padding: 12px 14px 14px; overflow-y: auto; }
+.tareas-progreso-texto { margin: 0 0 8px; font-size: 12px; color: rgba(242, 247, 245, .82); }
+.tareas-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.tarea {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; border-radius: 11px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .1);
+  transition: background .15s, border-color .15s;
+}
+.tarea:hover { background: rgba(255, 255, 255, .1); }
+.tarea.hecha { border-color: rgba(124, 201, 127, .45); background: rgba(46, 125, 50, .18); }
+.tarea-num {
+  width: 26px; height: 26px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, .14); font-weight: 700; font-size: 12px;
+}
+.tarea.hecha .tarea-num { background: #2E7D32; color: #fff; }
+.tarea-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tarea-titulo { font-size: 13px; font-weight: 650; line-height: 1.25; }
+.tarea.hecha .tarea-titulo { color: #B9E4BC; }
+.tarea-detalle { font-size: 10.5px; color: rgba(242, 247, 245, .74); margin-top: 2px; }
+.tarea .btn { flex: none; }
+/* Botón-flecha de cada tarea: discreto, con objetivo de toque 36px. */
+.btn-tarea-ir {
+  flex: none; width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid rgba(232, 165, 75, .5);
+  background: linear-gradient(135deg, rgba(232, 165, 75, .95), rgba(199, 125, 46, .95));
+  color: #241505; font-size: 15px; font-weight: 700; cursor: pointer;
+  display: grid; place-items: center;
+  box-shadow: 0 4px 12px -4px rgba(200, 125, 46, .7);
+  transition: transform .15s, filter .15s;
+}
+.btn-tarea-ir:hover { transform: translateX(2px); filter: brightness(1.08); }
+.btn-tarea-ir:focus-visible { outline: 2px solid #fff; }
+.btn-tarea-ir.revisar {
+  background: rgba(255, 255, 255, .12); color: #B9E4BC;
+  border-color: rgba(255, 255, 255, .25); box-shadow: none;
+}
+.panel-tareas .btn.primario {
+  background: linear-gradient(135deg, #E8A54B, #C77D2E); color: #241505;
+  box-shadow: 0 4px 12px -4px rgba(200, 125, 46, .7);
+}
+.panel-tareas .btn.secundario {
+  background: rgba(255, 255, 255, .12); color: #F2F7F5;
+  border-color: rgba(255, 255, 255, .25);
+}
+.tareas-acciones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.tareas-acciones .btn { min-height: 34px; font-size: 12px; padding: 5px 10px; }
+.tareas-acciones .btn.secundario {
+  background: rgba(255, 255, 255, .14); color: #F2F7F5;
+  border-color: rgba(255, 255, 255, .3);
+}
+
+/* Toasts del demo: nunca chocan con el botón flotante del flujo guiado
+   (suben por encima del FAB en escritorio y en móvil). */
+.toasts { bottom: 88px; }
+@media (max-width: 480px) { .toasts { bottom: 80px; } }

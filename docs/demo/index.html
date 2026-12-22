@@ -1,24 +1,26 @@
 <!DOCTYPE html>
-<!-- Balanza · Demo estática interactiva (docs/demo/index.html).
+<!-- Balanza · Demo estática interactiva (docs/demo/index.html) — v0.2.2.
      Réplica fiel de la UI real del Core (web/) para GitHub Pages y
-     Netlify: misma hoja de estilos (copia exacta de web/estilos.css) y
-     mismos componentes de interfaz. No hay servidor: los datos son una
-     instantánea REAL de la API del binario v0.2.1 (datos-demo.js) y la
-     autenticación admite la cuenta de demostración admin / Admin1234!
-     (README §Escenario). El binario real añade sesiones firmadas HMAC,
-     CSRF sincronizador, argon2id y 6 usuarios por rol con cambio
-     obligatorio de clave; aquí solo se exhibe la interfaz.
+     Netlify: misma hoja de estilos (copia exacta de web/estilos.css + capa
+     Vidrio v0.2.2) y mismos componentes de interfaz. No hay servidor: los
+     datos son una instantánea REAL de la API del binario v0.2.2
+     (datos-demo.js) y la autenticación admite la cuenta de demostración
+     admin / Admin1234! (README §Escenario). Ocho vistas + flujo de trabajo
+     guiado. El binario real añade sesiones firmadas HMAC, CSRF
+     sincronizador, argon2id y 6 usuarios por rol con cambio obligatorio
+     de clave; aquí solo se exhibe la interfaz.
      Accesibilidad WCAG 2.2 AA · sin dependencias externas · offline. -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Demo interactiva de Balanza: contabilidad offline-first para MIPYMES cubanas. Instantánea real del escenario Cafetería El Faro (Core v0.2.1): panel, inventario a costo promedio, nómina cubana con Ley 149/2022 y activos fijos.">
+<meta name="description" content="Demo interactiva de Balanza: contabilidad offline-first para MIPYMES cubanas. Instantánea real del escenario Cafetería El Faro (Core v0.2.2): panel, libro diario, facturas y cartera, informes financieros, inventario a costo promedio, nómina cubana con Ley 149/2022, activos fijos y cierre del ejercicio.">
 <title>Balanza · Demo interactiva</title>
 <link rel="stylesheet" href="estilos.css">
 <!-- estilos.css = copia exacta de la UI del Core (web/estilos.css)
-     + las reglas propias del demo al final (chip-demo, aviso-rol, permiso). -->
+     + las reglas propias del demo al final (chip-demo, aviso-rol, permiso,
+     pestañas de informes, flujo guiado). -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E5E56'/%3E%3Cpath d='M8 9h16M16 9v14' stroke='%23F6F5F1' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -36,21 +38,25 @@
       <button class="btn-menu-cerrar" id="cerrar-menu" aria-label="Cerrar menú" title="Cerrar menú">✕</button>
     </div>
     <nav id="nav">
-      <div class="nav-grupo" aria-hidden="true">Demo</div>
+      <div class="nav-grupo" aria-hidden="true">Demo · ciclo contable</div>
       <a href="#panel" data-vista="panel"><span class="ic" aria-hidden="true">◧</span>Panel</a>
+      <a href="#comprobantes" data-vista="comprobantes"><span class="ic" aria-hidden="true">▤</span>Comprobantes</a>
+      <a href="#facturas" data-vista="facturas"><span class="ic" aria-hidden="true">▦</span>Facturas y cartera</a>
+      <a href="#informes" data-vista="informes"><span class="ic" aria-hidden="true">▨</span>Informes</a>
       <a href="#inventario" data-vista="inventario"><span class="ic" aria-hidden="true">⊞</span>Inventario</a>
       <a href="#nomina" data-vista="nomina"><span class="ic" aria-hidden="true">§</span>Nómina · Ley 149</a>
       <a href="#activos" data-vista="activos"><span class="ic" aria-hidden="true">▣</span>Activos fijos</a>
+      <a href="#cierre" data-vista="cierre"><span class="ic" aria-hidden="true">⟳</span>Cierre</a>
       <div class="nav-grupo" aria-hidden="true">Proyecto</div>
       <a href="../"><span class="ic" aria-hidden="true">▦</span>Documentación</a>
       <a href="https://github.com/gabriel-bory/balanza" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">⛓</span>Código fuente</a>
-      <a href="https://github.com/gabriel-bory/balanza/releases/tag/v0.2.1" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">⬇</span>Descargar v0.2.1</a>
+      <a href="https://github.com/gabriel-bory/balanza/releases/tag/v0.2.2" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">⬇</span>Descargar v0.2.2</a>
     </nav>
     <div class="sidebar-pie">
-      <div class="chip-demo" title="Los datos de este demo son una instantánea real de la API del binario v0.2.1 (escenario Cafetería El Faro), no una maqueta.">
+      <div class="chip-demo" title="Los datos de este demo son una instantánea real de la API del binario v0.2.2 (escenario Cafetería El Faro), no una maqueta.">
         <span class="punto" aria-hidden="true"></span> DEMO · instantánea real
       </div>
-      <div class="version" id="version-core">Core v0.2.1 · instantánea</div>
+      <div class="version" id="version-core">Core v0.2.2 · capa Vidrio</div>
     </div>
   </aside>
   <div class="velo" id="velo" hidden></div>
@@ -73,6 +79,20 @@
     </header>
     <section id="vista" class="vista" aria-live="polite"><!-- las vistas se montan aquí --></section>
   </main>
+</div>
+
+<!-- Flujo de trabajo guiado: botón flotante + panel de tareas (v0.2.2) -->
+<button id="btn-tareas" class="btn-tareas" aria-expanded="false" aria-controls="panel-tareas" hidden>
+  <span class="btn-tareas-texto">Flujo guiado</span>
+</button>
+<div id="velo-tareas" class="velo-tareas" hidden></div>
+<div id="panel-tareas" class="panel-tareas" role="dialog" aria-modal="false" aria-label="Flujo de trabajo guiado" hidden>
+  <div class="panel-tareas-cab">
+    <strong>Flujo de trabajo guiado</strong>
+    <span class="tareas-sub">el ciclo contable en ocho paradas</span>
+    <button class="btn-tareas-cerrar" id="tareas-cerrar-x" aria-label="Cerrar la lista de tareas">✕</button>
+  </div>
+  <div id="panel-tareas-cuerpo"></div>
 </div>
 
 <!-- Toasts: visibilidad del estado del sistema (N1) -->

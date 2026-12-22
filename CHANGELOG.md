@@ -3,6 +3,56 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/). Las fechas son ISO 8601.
 
+## [0.2.2] — 2026-12-23
+
+Rediseño visual «capa Vidrio» (glassmorphism + imagen de fondo) y demo
+pública con el flujo de trabajo completo guiado.
+
+### Añadido
+
+- **Escena de acceso con glassmorphism**: login y cambio de clave ocupan
+  pantalla completa sobre una imagen de fondo propia (orbes de luz, veladura
+  petróleo, tarjeta de vidrio esmerilado con `backdrop-filter`, borde
+  luminoso y destello especular; respaldo opaco `@supports` para navegadores
+  sin desenfoque). Botón de mostrar/ocultar la clave con `aria-pressed`,
+  pistas de credenciales y `prefers-reduced-motion` respetado.
+- **Demo con ocho vistas y flujo guiado**: Comprobantes (libro diario
+  explorable con movimientos y sello), Facturas y cartera (matriz de
+  antigüedad, documento imprimible con líneas y cobros, filtro por tipo),
+  Informes (pestañas: sumas y saldos, estado de resultados, balance general,
+  flujo de caja) y Cierre (stepper de cinco pasos, pendientes reales y
+  bitácora encadenada). **Flujo de trabajo guiado**: botón flotante con anillo
+  de progreso y ocho tareas que se marcan solas al visitar cada vista
+  (celebración al completar el ciclo contable).
+- Capturas nuevas en `docs/img/` (comprobantes, facturas, informes, tareas,
+  login de vidrio) y galería del sitio ampliada.
+
+### Cambiado
+
+- Sistema de diseño v0.2.2 en `web/estilos.css` (la demo hereda la copia
+  exacta): sidebar con gradiente y píldora activa, barra superior de vidrio
+  claro, botones con gradiente y elevación, tarjetas con línea de luz y barra
+  de acento en KPIs, toasts de vidrio oscuro, scrollbars discretos, rejillas
+  KPI sin huecos (`kpis-3`/`kpis-4`) y transiciones unificadas.
+- `login-nota` y `login-error` dejan de ser globales claros: dentro de la
+  tarjeta de vidrio son blancos, en las vistas claras conservan la tinta
+  (corrige texto invisible sobre blanco).
+- Utilidad `.sr-only` (captions accesibles sin píxeles) y etiquetas de
+  detalle en bloque (sin choques etiqueta/valor).
+- E2E de la demo ampliada a 40 pruebas: escena de vidrio, ojo de la clave,
+  detalle de comprobantes, documento de factura, filtros, pestañas de
+  informes, cierre, flujo guiado 8/8, móvil 390 px y axe-core en tres
+  contextos (0 graves).
+
+### Corregido
+
+- El foco del botón «Cerrar» arrastraba el scroll del panel de tareas al
+  fondo al abrirlo (ahora `preventScroll` + foco en la cabecera).
+- `.btn-tareas[hidden]`: el `display` del FAB ya no anula el atributo
+  `hidden` (aparecía sobre el login).
+- Enrutador de la SPA: `$$("#nav a")` (regresión del selector singular que
+  impedía montar cualquier vista).
+
 ## [0.2.1] — 2026-12-22
 
 Cuenta de administración del escenario y demo pública interactiva.
