@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Balanza · Demo estática interactiva (docs/demo/index.html).
+     Réplica fiel de la UI real del Core (web/) para GitHub Pages y
+     Netlify: misma hoja de estilos (copia exacta de web/estilos.css) y
+     mismos componentes de interfaz. No hay servidor: los datos son una
+     instantánea REAL de la API del binario v0.2.1 (datos-demo.js) y la
+     autenticación admite la cuenta de demostración admin / Admin1234!
+     (README §Escenario). El binario real añade sesiones firmadas HMAC,
+     CSRF sincronizador, argon2id y 6 usuarios por rol con cambio
+     obligatorio de clave; aquí solo se exhibe la interfaz.
+     Accesibilidad WCAG 2.2 AA · sin dependencias externas · offline. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Demo interactiva de Balanza: contabilidad offline-first para MIPYMES cubanas. Instantánea real del escenario Cafetería El Faro (Core v0.2.1): panel, inventario a costo promedio, nómina cubana con Ley 149/2022 y activos fijos.">
+<title>Balanza · Demo interactiva</title>
+<link rel="stylesheet" href="estilos.css">
+<!-- estilos.css = copia exacta de la UI del Core (web/estilos.css)
+     + las reglas propias del demo al final (chip-demo, aviso-rol, permiso). -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E5E56'/%3E%3Cpath d='M8 9h16M16 9v14' stroke='%23F6F5F1' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<!-- Salto directo al contenido (WCAG 2.4.1) -->
+<a class="salto" href="#vista">Saltar al contenido principal</a>
+<div class="app">
+  <!-- ═══ Navegación lateral: reconocimiento, no recuerdo (N6) ═══ -->
+  <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+    <div class="marca">
+      <div class="marca-icono" aria-hidden="true">⚖</div>
+      <div>
+        <div class="marca-nombre">Balanza</div>
+        <div class="marca-sub">demo interactiva</div>
+      </div>
+      <button class="btn-menu-cerrar" id="cerrar-menu" aria-label="Cerrar menú" title="Cerrar menú">✕</button>
+    </div>
+    <nav id="nav">
+      <div class="nav-grupo" aria-hidden="true">Demo</div>
+      <a href="#panel" data-vista="panel"><span class="ic" aria-hidden="true">◧</span>Panel</a>
+      <a href="#inventario" data-vista="inventario"><span class="ic" aria-hidden="true">⊞</span>Inventario</a>
+      <a href="#nomina" data-vista="nomina"><span class="ic" aria-hidden="true">§</span>Nómina · Ley 149</a>
+      <a href="#activos" data-vista="activos"><span class="ic" aria-hidden="true">▣</span>Activos fijos</a>
+      <div class="nav-grupo" aria-hidden="true">Proyecto</div>
+      <a href="../"><span class="ic" aria-hidden="true">▦</span>Documentación</a>
+      <a href="https://github.com/gabriel-bory/balanza" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">⛓</span>Código fuente</a>
+      <a href="https://github.com/gabriel-bory/balanza/releases/tag/v0.2.1" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">⬇</span>Descargar v0.2.1</a>
+    </nav>
+    <div class="sidebar-pie">
+      <div class="chip-demo" title="Los datos de este demo son una instantánea real de la API del binario v0.2.1 (escenario Cafetería El Faro), no una maqueta.">
+        <span class="punto" aria-hidden="true"></span> DEMO · instantánea real
+      </div>
+      <div class="version" id="version-core">Core v0.2.1 · instantánea</div>
+    </div>
+  </aside>
+  <div class="velo" id="velo" hidden></div>
+
+  <!-- ═══ Contenido ═══ -->
+  <main class="contenido">
+    <header class="barra">
+      <button class="btn-menu" id="abrir-menu" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="sidebar">
+        <span aria-hidden="true">☰</span><span class="btn-menu-texto">Menú</span>
+      </button>
+      <h1 id="titulo-vista">Iniciar sesión</h1>
+      <div class="barra-derecha">
+        <!-- Identidad activa: la cuenta de demostración (admin/Admin1234!). -->
+        <div class="identidad-usuario" id="identidad-usuario" hidden>
+          <span class="identidad-avatar" aria-hidden="true">×</span>
+          <span class="identidad-texto"><strong id="id-nombre"></strong><small id="id-rol"></small></span>
+          <button class="btn mini secundario" id="btn-salir" title="Cerrar la sesión de la demo">Salir</button>
+        </div>
+      </div>
+    </header>
+    <section id="vista" class="vista" aria-live="polite"><!-- las vistas se montan aquí --></section>
+  </main>
+</div>
+
+<!-- Toasts: visibilidad del estado del sistema (N1) -->
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="datos-demo.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

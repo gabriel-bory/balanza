@@ -3,6 +3,34 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado [SemVer](https://semver.org/lang/es/). Las fechas son ISO 8601.
 
+## [0.2.1] — 2026-12-22
+
+Cuenta de administración del escenario y demo pública interactiva.
+
+### Añadido
+
+- Cuenta `admin` (Administrador) sembrada con la clave documentada
+  `Admin1234!`: entra sin paso de cambio obligatorio para operar la
+  demostración de un solo paso; los 6 usuarios por rol conservan el
+  cambio obligatorio (Bloque A.1). Nuevo método de siembra
+  `EstablecerClaveDemo` (puertos + sqlite) que fija el hash sin la
+  bandera `debe_cambiar_clave`.
+- **Demo interactiva estática** en `docs/demo/` (GitHub Pages y
+  Netlify): réplica fiel de la UI real — misma hoja de estilos, mismos
+  componentes — alimentada por una **instantánea real de la API**
+  (panel, Kardex a costo promedio, nómina con enmascaramiento por rol
+  Ley 149/2022, AFT). Autenticación local `admin` / `Admin1234!`,
+  WCAG 2.2 AA (axe-core 0 graves, incl. scrollable-region-focusable),
+  390 px sin desbordamiento y cero errores de consola (14 pruebas E2E
+  propias en `scripts/probar_demo.js`).
+- CSP del sitio público: `script-src 'self'` (únicos scripts: los del
+  demo, mismo origen; sigue sin CDN, sin inline y sin redes externas).
+
+### Cambiado
+
+- README: tabla de credenciales del escenario y enlace a la demo;
+  SECURITY.md: política de credenciales de demostración.
+
 ## [0.2.0] — 2026-12-21
 
 Certificación de producción (Bloques A–E). Informe completo en

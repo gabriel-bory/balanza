@@ -64,7 +64,11 @@ Galería completa en el [sitio del proyecto](https://gabriel-bory.github.io/bala
 - Para los E2E: **Node.js 18+**. `npm i` instala Playwright y axe-core; `npx playwright install` descarga el navegador la primera vez.
 
 ```bash
-go run .                          # UI y API en http://localhost:3000 (login: ernesto / Balanza*2026)
+go run .                          # UI y API en http://localhost:3000
+                                   # login: admin / Admin1234! (sin cambio obligatorio)
+                                   # o cualquiera por rol: ernesto, dania, alejandro,
+                                   # marisol, rrhh, gerente — clave inicial Balanza*2026
+                                   # con cambio obligatorio en el primer inicio
 go run . -tls-auto                # HTTPS con certificado autofirmado local (+HSTS)
 go run . -resembrar               # restablece el escenario demo
 
@@ -81,6 +85,20 @@ node scripts/e2e.js                # 76 E2E + axe-core (autogestiona el Core y s
 
 El binario compilado nunca se versiona: `go build` lo genera en un paso y
 `git push` no lo sube (ver `.gitignore`).
+
+### Credenciales y demo en línea
+
+| Cuenta | Clave | Comportamiento |
+| --- | --- | --- |
+| `admin` (Administrador) | `Admin1234!` | entra directo, sin cambio obligatorio |
+| `ernesto` · `dania` · `alejandro` · `marisol` · `rrhh` · `gerente` | `Balanza*2026` | cambio obligatorio en el primer inicio (Bloque A.1) |
+
+Además del binario local hay una **demo interactiva en línea**
+(`https://gabriel-bory.github.io/balanza/demo/`, también publicada por
+Netlify): réplica fiel de esta misma UI con una **instantánea real de la
+API** — panel, Kardex, nómina con enmascaramiento por rol y AFT — tomada del
+binario v0.2.1. La autenticación del demo acepta `admin` / `Admin1234!`.
+En una instalación real cambie ambas claves en el primer uso (SECURITY.md).
 
 El escenario sembrado es la empresa piloto **Cafetería El Faro**: ejercicio
 2026, enero–noviembre cerrados (con depreciación mensual), diciembre abierto

@@ -1,5 +1,19 @@
 # Política de seguridad
 
+## Credenciales del escenario de demostración
+
+La semilla (solo base vacía, primer arranque) crea la cuenta `admin` con la
+clave documentada `Admin1234!` **sin** cambio obligatorio — existe para poder
+operar la demostración pública de un solo paso — y 6 usuarios por rol con
+clave inicial `Balanza*2026` **con** cambio obligatorio (Bloque A.1).
+
+**En una instalación real**: cambie la clave de `admin` en el primer uso
+(botón «Clave» o `POST /v1/auth/cambiar-clave`) y no exponga el puerto del
+Core a redes no confiables (ADR-002: escuche en localhost o use `-tls-auto`
+en la LAN de la MIPYME). El demo estático de GitHub Pages/Netlify no contiene
+ningún dato real: es una instantánea del escenario ficticio «Cafetería El
+Faro» y su autenticación es local al navegador.
+
 ## Versiones con soporte
 
 | Versión | Estado |

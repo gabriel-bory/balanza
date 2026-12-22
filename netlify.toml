@@ -2,8 +2,8 @@
 # Balanza · Netlify — despliegue del sitio público (docs/) sin build.
 #
 # El producto en sí es un binario Go offline-first y NO se despliega en la
-# nube: esto solo publica la página de documentación/landing (idéntica a la
-# de GitHub Pages). Para usarlo:
+# nube: esto solo publica la página de documentación/landing y el DEMO
+# interactivo (docs/demo) — idéntico al de GitHub Pages. Para usarlo:
 #
 #   1. Entra en https://app.netlify.com → «Add new site» → «Import an existing
 #      project» → GitHub → gabriel-bory/balanza.
@@ -11,6 +11,8 @@
 #      directorio publicado es docs/. Listo.
 #
 # Cabeceras de seguridad endurecidas (el mismo espíritu OWASP que la app).
+# script-src 'self': los únicos scripts del sitio son los del demo
+# (docs/demo/{datos-demo,demo}.js, mismo origen, sin CDN ni inline).
 # ─────────────────────────────────────────────────────────────────────────────
 
 [build]
@@ -24,7 +26,7 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'"
     Strict-Transport-Security = "max-age=63072000; includeSubDomains"
 
 # Las capturas no cambian entre despliegues: caché larga e inmutable.
