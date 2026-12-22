@@ -1,0 +1,99 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Balanza · CI — la misma batería de certificación, en cada push y PR.
+#
+# Reproduce exactamente los cinco controles del PROMPT MAESTRO (regla 5):
+#   1. go vet + golangci-lint (0 avisos)
+#   2. go test ./... -count=1 (60 pruebas: BDD + seguridad + EQP)
+#   3. govulncheck ./... (0 vulnerabilidades)
+#   4. go build -trimpath -ldflags "-s -w" (binario único ~12 MB)
+#   5. E2E Playwright + axe-core (76 pruebas, WCAG 2.2 AA)
+#
+# El job de E2E corre en su propio contenedor porque Playwright necesita
+# Chromium; el resto de los checks son Go puro.
+# ─────────────────────────────────────────────────────────────────────────────
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # ── Go: vet + lint + pruebas + build del binario ──────────────────────────
+  go:
+    name: Go · vet + lint + test + build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Go 1.26
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.12"
+          cache: true
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: golangci-lint (configuración estándar, 0 avisos)
+        uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2.6.2
+          args: --timeout 5m
+
+      - name: go test -count=1 (sin caché, como en certificación)
+        run: go test ./... -count=1
+
+      - name: govulncheck (0 vulnerabilidades)
+        uses: golang/go-vulncheck-action@v1
+        with:
+          go-version-input: "1.26.12"
+
+      - name: build (binario único -trimpath -s -w)
+        run: go build -trimpath -ldflags "-s -w" -o balanza .
+
+      - name: smoke test (arranque + siembra + API viva)
+        run: |
+          ./balanza -dir "$RUNNER_TEMP/datos" -addr 127.0.0.1:3990 &
+          PID=$!
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:3990/ >/dev/null && break || sleep 1
+          done
+          curl -sf http://127.0.0.1:3990/ | grep -q "Balanza" \
+            && echo "UI servida OK" \
+            || { kill $PID; exit 1; }
+          kill $PID
+
+  # ── E2E: Playwright + axe-core (76 pruebas, 4 roles, escritorio y móvil) ──
+  e2e:
+    name: E2E · Playwright + axe-core
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Go 1.26 (para compilar el Core que la suite autogestiona)
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.12"
+          cache: true
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Dependencias E2E (Playwright + axe-core)
+        run: npm ci
+
+      - name: Navegador Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E completo (autogestiona el Core con datos frescos)
+        run: |
+          go build -trimpath -ldflags "-s -w" -o balanza .
+          node scripts/e2e.js

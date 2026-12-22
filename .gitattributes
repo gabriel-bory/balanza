@@ -1,0 +1,21 @@
+# GitAttributes — normalización de finales de línea y tratamiento binario.
+# Los binarios del repo (capturas, informe PDF) se marcan explícitos para
+# que git no intente diff/merge textual sobre ellos.
+
+* text=auto eol=lf
+
+# Go y web: siempre LF
+*.go    text eol=lf
+*.js    text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.toml  text eol=lf
+
+# Binarios
+*.png   binary
+*.pdf   binary
+*.db    binary
+*.tar.gz binary

@@ -1,0 +1,45 @@
+Balanza — Contabilidad offline-first para MIPYMES cubanas
+Copyright (c) 2026 Gabriel Bory. Todos los derechos reservados.
+--------------------------------------------------------------------------
+
+LICENCIA DE USO Y REDISTRIBUCIÓN (código y documentación)
+
+1. Permisos concedidos
+   a) VER y ESTUDIAR el código de este repositorio.
+   b) CLONAR y COMPILAR el proyecto para uso propio o interno de la
+      MIPYME que lo adquiera, incluido el uso en producción de la
+      contabilidad de esa unidad.
+   c) CONTRIBUIR mediante pull requests (los aportes aceptados se
+      integran bajo estos mismos términos).
+   d) CITAR el proyecto como referencia técnica o de portafolio,
+      siempre que se incluya este aviso de copyright y el enlace al
+      repositorio original: https://github.com/gabriel-bory/balanza
+
+2. Restricciones
+   Queda PROHIBIDO sin autorización escrita del titular:
+   a) La redistribución del código, total o parcial, o de binarios
+      derivados, con o sin modificaciones.
+   b) El uso comercial del código o de binarios derivados por terceros,
+      incluida su integración en productos o servicios de terceros.
+   c) La eliminación u ocultamiento de avisos de copyright, creditos o
+      de la presente licencia.
+
+3. Datos personales y normativos
+   Balanza cifra datos personales conforme a la Ley 149/2022 (República
+   de Cuba). Quien lo use es responsable de custodiar las claves de
+   cifrado de su unidad y de cumplir la normativa de protección de
+   datos vigente en su jurisdicción.
+
+4. Garantía
+   EL SOFTWARE SE PROPORCIONA «TAL CUAL», SIN GARANTÍA DE NINGÚN TIPO,
+   expresa o implícita. Consulte audit-docs/06-CERTIFICACION-FINAL.md
+   para conocer el alcance verificado y los límites honestos declarados.
+
+5. Contacto
+   Para licencias comerciales, soporte o autorizaciones:
+   https://github.com/gabriel-bory/balanza — pestaña «Issues».
+
+NOTA: si en el futuro el titular decide liberar el código bajo una
+licencia de código abierto (MIT, Apache-2.0, GPLv3…), bastará con
+sustituir este archivo; el historial del repositorio conserva esta
+declaración para las versiones anteriores.

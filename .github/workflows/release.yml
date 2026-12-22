@@ -1,0 +1,58 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Balanza · Release — construye y publica los binarios oficiales de cada tag.
+#
+# Se dispara al crear un tag `v*` (p. ej. `git tag v0.2.1 && git push --tags`).
+# Genera el binario único para las 4 plataformas objetivo (sin CGO, por eso el
+# cross-compile es directo), calcula SHA-256 de cada artefacto y publica el
+# Release de GitHub con las sumas para verificación en destino.
+# ─────────────────────────────────────────────────────────────────────────────
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # necesario para crear el Release y subir los artefactos
+
+jobs:
+  release:
+    name: Binarios ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # MIPYMES cubanas: la mayoría en PCs Windows o Linux; macOS para
+          # estudios contables que asesoran desde el exterior.
+          - { goos: linux,   goarch: amd64, ext: "" }
+          - { goos: windows, goarch: amd64, ext: ".exe" }
+          - { goos: darwin,  goarch: amd64, ext: "" }
+          - { goos: darwin,  goarch: arm64, ext: "" }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Go 1.26
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.12"
+          cache: true
+
+      - name: build (sin CGO · -trimpath · -s -w)
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: go build -trimpath -ldflags "-s -w" -o "balanza-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}" .
+
+      - name: SHA-256 del artefacto
+        run: sha256sum "balanza-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}" > "balanza-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}.sha256"
+
+      - name: Subir artefacto al Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true # changelog automático desde los commits
+          files: |
+            balanza-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}
+            balanza-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}.sha256

@@ -1,5 +1,12 @@
 # Balanza — contabilidad offline-first para MIPYMES cubanas
 
+[![Estado CI](https://github.com/gabriel-bory/balanza/actions/workflows/ci.yml/badge.svg)](https://github.com/gabriel-bory/balanza/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/gabriel-bory/balanza?label=release)](https://github.com/gabriel-bory/balanza/releases)
+[![Go](https://img.shields.io/badge/Go-1.26-0A463F?logo=go)](https://go.dev/)
+[![Licencia](https://img.shields.io/badge/licencia-copyright%20%C2%A9%202026%20Gabriel%20Bory-4E5D59)](LICENSE)
+
+🌐 **Sitio del proyecto:** <https://gabriel-bory.github.io/balanza/> · 📦 **Binarios:** [Releases](https://github.com/gabriel-bory/balanza/releases)
+
 Implementación ejecutable de la suite de documentación D0–D5: el núcleo
 contable de **Balanza**, sucesor de VERSAT, con el flujo comercial completo
 (facturación → contabilidad → finanzas → cierre) **+ v0.2.0 de producción**:
@@ -37,6 +44,19 @@ completa en `audit-docs/`.
 | Saldos | Proyecciones CQRS-lite recalculables | ADR-009 |
 | Esquema | Migraciones embebidas idempotentes (**0001–0006**) | ADR-010 |
 | Seguridad | argon2id (PHC) · sesiones HMAC-SHA256 HttpOnly · CSRF sincronizador · TLS autofirmado | Bloque A |
+
+## La interfaz en 30 segundos
+
+| Panel | Comprobante en vivo |
+| --- | --- |
+| ![Panel de control](docs/img/panel.png) | ![Editor de comprobantes con cuadre en vivo](docs/img/nuevo.png) |
+
+| Kardex valorizado | Nómina con máscaras (Ley 149/2022) |
+| --- | --- |
+| ![Inventario a costo promedio](docs/img/inventario.png) | ![Nómina enmascarada por rol](docs/img/nomina.png) |
+
+Móvil a 390 px con drawer de navegación: [`docs/img/movil.png`](docs/img/movil.png).
+Galería completa en el [sitio del proyecto](https://gabriel-bory.github.io/balanza/).
 
 ## Requisitos y ejecución
 
@@ -175,9 +195,13 @@ internal/pruebas             60 pruebas: 20 BDD libro/cierre/sync/respaldo/infor
                              4 inventario · 6 nómina · 2 EXPLAIN QUERY PLAN
 web/                         SPA sin dependencias (offline, cero CDN)
 docs/                        arquitectura, ER, flujos, navegación, seguridad,
-                             pruebas (diagramas Mermaid)
+                             pruebas (diagramas Mermaid) + sitio público
+                             estático (index.html · GitHub Pages / Netlify)
 audit-docs/                  informe de pruebas ISO 25010 y certificación final
-scripts/                     E2E (Playwright + axe-core)
+scripts/                     E2E (Playwright + axe-core) y capturas de la UI
+.github/workflows/           CI (batería completa en cada push) y Release
+                             (binarios linux/windows/macOS en cada tag)
+Makefile                     atajos: make test · lint · e2e · build
 ```
 
 ## Documentación
@@ -191,3 +215,15 @@ scripts/                     E2E (Playwright + axe-core)
 - `audit-docs/` — `05-REPORTE-PRUEBAS-ISO25010.md` y `06-CERTIFICACION-FINAL.md`
 
 La guía completa para probar todo está dentro de la app: vista **Ayuda**.
+
+## Comunidad y licencia
+
+- **[Contribuir](CONTRIBUTING.md)** — las 5 reglas innegociables, la batería
+  completa y el flujo de PR.
+- **[Seguridad](SECURITY.md)** — cómo reportar hallazgos y qué superficie
+  está protegida.
+- **[Código de conducta](CODE_OF_CONDUCT.md)** y **[Changelog](CHANGELOG.md)**.
+- **[Licencia](LICENSE)** — © 2026 Gabriel Bory. Se puede ver, estudiar,
+  compilar y usar; la redistribución y el uso comercial por terceros
+  requieren autorización (cambiable a código abierto por el titular).
+

@@ -1,0 +1,24 @@
+# EditorConfig — un formato idéntico en cualquier editor (editorconfig.org)
+# Los ajustes espejan gofmt (tabs de 8) y el estilo del proyecto.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.go]
+indent_style = tab
+indent_size = 4
+
+[*.{js,css,html,json,yml,yaml,toml,md}]
+indent_style = space
+indent_size = 2
+
+[Makefile]
+indent_style = tab
+
+[*.{png,db,pdf}]
+# binarios: no tocar
+trim_trailing_whitespace = false

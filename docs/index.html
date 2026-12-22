@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<!-- Balanza · sitio público del proyecto (GitHub Pages / Netlify).
+     Página 100 % estática, sin dependencias ni CDN (coherente con ADR-001:
+     el producto es offline-first y este sitio también debe poder servirse
+     desde cualquier hosting sin red). Sistema de diseño de la propia app:
+     teal profundo #0A463F, superficies blancas y tipografía del sistema.
+     Accesibilidad: WCAG 2.2 AA, contraste >= 4.5:1, foco visible,
+     navegación por teclado, responsive hasta 390 px. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Balanza: contabilidad offline-first para MIPYMES cubanas. Binario único en Go + SQLite, sin dependencias ni internet. Kardex, AFT, nómina con Ley 149/2022 y catálogo MINFP.">
+  <meta name="color-scheme" content="light">
+  <title>Balanza · Contabilidad offline-first para MIPYMES cubanas</title>
+  <link rel="stylesheet" href="estilos-sitio.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A463F'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='%23E8F0EE'%3E⚖%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+
+  <!-- ══════════ Cabecera fija: marca + enlaces del repositorio ══════════ -->
+  <header class="cabecera">
+    <div class="contenedor fila-cabecera">
+      <a class="marca" href="#contenido" aria-label="Balanza, inicio">
+        <span class="marca-icono" aria-hidden="true">⚖</span>
+        <span class="marca-texto"><strong>Balanza</strong><small>v0.2.0</small></span>
+      </a>
+      <nav aria-label="Enlaces del proyecto">
+        <ul class="enlaces-cabecera">
+          <li><a href="#modulos">Módulos</a></li>
+          <li><a href="#interfaz">Interfaz</a></li>
+          <li><a href="#calidad">Calidad</a></li>
+          <li><a href="#descarga">Descarga</a></li>
+          <li><a class="boton-repo" href="https://github.com/gabriel-bory/balanza" rel="noopener">Código&nbsp;en&nbsp;GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ══════════ Portada: propuesta de valor en una pantalla ══════════ -->
+    <section class="portada" aria-labelledby="titulo-principal">
+      <div class="contenedor">
+        <p class="kicker">Sucesor de VERSAT · hecho para la realidad cubana</p>
+        <h1 id="titulo-principal">Contabilidad completa,<br><em>sin internet</em> y en un solo archivo.</h1>
+        <p class="entrada">
+          Balanza es el núcleo contable para MIPYMES cubanas: <strong>un único binario de
+          ~12&nbsp;MB</strong> en Go con SQLite embebido y la interfaz servida en el navegador
+          local. Sin instalaciones, sin suscripciones, sin CDN, sin depender de la red.
+          Funciona en la PC de la empresa con la luz y los datos ahí mismos.
+        </p>
+        <ul class="datos-clave" role="list">
+          <li><strong data-num>12&nbsp;MB</strong><span>binario único,<br>cero dependencias</span></li>
+          <li><strong data-num>60+76</strong><span>pruebas Go + E2E<br>en verde</span></li>
+          <li><strong data-num>0</strong><span>vulnerabilidades<br>(govulncheck)</span></li>
+          <li><strong data-num>AA</strong><span>WCAG 2.2,<br>axe-core 0 graves</span></li>
+        </ul>
+        <p class="acciones-portada">
+          <a class="boton primario" href="#descarga">Descargar y probar</a>
+          <a class="boton" href="https://github.com/gabriel-bory/balanza" rel="noopener">Ver el código</a>
+        </p>
+        <p class="nota-silenciosa">
+          Demo integrada: login <code>ernesto</code> / <code>Balanza*2026</code> — escenario real
+          «Cafetería El Faro» con 11 meses cerrados.
+        </p>
+      </div>
+    </section>
+
+    <!-- ══════════ El problema y la respuesta ══════════ -->
+    <section class="seccion" aria-labelledby="t-problema">
+      <div class="contenedor">
+        <h2 id="t-problema">¿Por qué offline-first?</h2>
+        <div class="dos-columnas">
+          <div class="tarjeta-texto">
+            <h3>La realidad operativa</h3>
+            <p>
+              En una MIPYME cubana la conectividad es intermitente, cara y a veces inexistente.
+              Un sistema que exige nube para facturar o consultar el mayor <em>no es una
+              opción</em>: la contabilidad se detiene cuando se cae el enlace.
+            </p>
+          </div>
+          <div class="tarjeta-texto">
+            <h3>La respuesta de Balanza</h3>
+            <p>
+              Todo el flujo de negocio vive y se ejecuta en la propia unidad: libro de solo
+              anexión, comprobantes con numeración consecutiva, Kardex valorizado, nómina,
+              informes y cierre. La sincronización entre unidades es <em>opcional y diferida</em>
+              (paquetes firmados Ed25519, store-and-forward).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ Módulos funcionales ══════════ -->
+    <section class="seccion fondoteal" aria-labelledby="t-modulos">
+      <div class="contenedor">
+        <h2 id="t-modulos">Módulos de negocio</h2>
+        <p class="intro-seccion">Cada módulo escribe el libro contable y la bitácora encadenada
+        en una sola transacción atómica.</p>
+        <ul class="rejilla-modulos" role="list">
+          <li><h3>🧾 Facturación</h3><p>Venta y compra en CUP/USD/MLC con asiento automático previsto en vivo, numeración consecutiva sin huecos y tasa congelada por comprobante.</p></li>
+          <li><h3>💰 Tesorería</h3><p>Cobros y pagos parciales o totales por caja/banco, medio restringido a la moneda y cartera con bandas de antigüedad verificada contra el submayor.</p></li>
+          <li><h3>📚 Contabilidad</h3><p>Editor de comprobantes con cuadre en vivo, contrapartidas, mayor con saldo acumulado y proyecciones CQRS-lite recalculables.</p></li>
+          <li><h3>📦 Inventarios</h3><p>Kardex de solo anexión a costo promedio ponderado con aritmética int64 exacta; INV-STOCK prohíbe saldos negativos y los ajustes exigen dos personas.</p></li>
+          <li><h3>🏗️ Activos fijos</h3><p>Altas, traslados y bajas AFT con depreciación mensual enlazada al cierre, tope al valor original y submayor de solo anexión.</p></li>
+          <li><h3>👥 Nómina cubana</h3><p>Catálogo firmado de conceptos, tasas de aportes con vigencia y Ley 149/2022: identidad cifrada AES-256-GCM y enmascarada por rol.</p></li>
+          <li><h3>🔄 Sincronización</h3><p>Paquetes firmados Ed25519 entre unidades, idempotentes y verificables; el catálogo oficial MINFP RES-494/16 llega versionado y firmado.</p></li>
+          <li><h3>🛡️ Seguridad</h3><p>argon2id + sesiones HMAC HttpOnly, CSRF sincronizador, TLS local, respaldo cifrado AES-256-GCM y bitácora SHA-256 encadenada.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ Galería de la interfaz real ══════════ -->
+    <section class="seccion" aria-labelledby="t-interfaz">
+      <div class="contenedor">
+        <h2 id="t-interfaz">La interfaz, sin maquillaje</h2>
+        <p class="intro-seccion">Capturas del escenario demo real (sin retoques): escritorio
+        1280&nbsp;px y móvil 390&nbsp;px. La UI es una SPA sin dependencias servida por el
+        propio binario.</p>
+        <div class="galeria">
+          <figure>
+            <img src="img/login.png" alt="Pantalla de entrada con autenticación por usuario y clave" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Entrada</strong> — autenticación real (argon2id) y cambio de clave obligatorio.</figcaption>
+          </figure>
+          <figure>
+            <img src="img/panel.png" alt="Panel de control con indicadores del ejercicio y accesos directos" loading="lazy" width="1280" height="1452">
+            <figcaption><strong>Panel</strong> — estado del ejercicio, últimos comprobantes y navegación por rol.</figcaption>
+          </figure>
+          <figure>
+            <img src="img/nuevo.png" alt="Editor de comprobantes con cuadre en vivo por partida doble" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Comprobantes</strong> — cuadre en vivo y validación contra el Core (INV-*).</figcaption>
+          </figure>
+          <figure>
+            <img src="img/nuevafactura.png" alt="Emisión de factura con el asiento contable previsto en vivo" loading="lazy" width="1280" height="838">
+            <figcaption><strong>Facturación</strong> — el asiento se prevé en vivo antes de emitir.</figcaption>
+          </figure>
+          <figure>
+            <img src="img/inventario.png" alt="Inventario con Kardex valorizado a costo promedio ponderado" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Inventarios</strong> — Kardex a costo promedio con submayor valorizado.</figcaption>
+          </figure>
+          <figure>
+            <img src="img/nomina.png" alt="Nómina con identidades enmascaradas según el rol del usuario" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Nómina</strong> — mínimo necesario por rol (Ley 149/2022).</figcaption>
+          </figure>
+          <figure>
+            <img src="img/activos.png" alt="Submayor de activos fijos tangibles con depreciación mensual" loading="lazy" width="1280" height="800">
+            <figcaption><strong>Activos fijos</strong> — AFT con depreciación enlazada al cierre.</figcaption>
+          </figure>
+          <figure>
+            <img src="img/cierre.png" alt="Ciclo de cierre mensual guiado con checklist y estados NCIF" loading="lazy" width="1280" height="974">
+            <figcaption><strong>Cierre</strong> — checklist guiado, cancelación y congelamiento.</figcaption>
+          </figure>
+          <figure class="figura-movil">
+            <img src="img/movil.png" alt="Versión móvil a 390 píxeles con el menú lateral desplegado" loading="lazy" width="390" height="844">
+            <figcaption><strong>Móvil 390&nbsp;px</strong> — drawer de navegación, sin desbordamiento.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ Arquitectura en una mirada ══════════ -->
+    <section class="seccion fondogris" aria-labelledby="t-arquitectura">
+      <div class="contenedor dos-columnas">
+        <div>
+          <h2 id="t-arquitectura">Arquitectura hexagonal estricta</h2>
+          <p>
+            El dominio (invariantes contables INV-*, agregados, bitácora) no conoce SQLite,
+            HTTP ni JSON: todo entra y sale por puertos explícitos
+            (<code>puertos.Almacen</code> / <code>AlmacenTx</code>). Los adaptadores —SQLite
+            WAL con migraciones embebidas 0001–0006, API <code>/v1</code> y SPA embebida—
+            son reemplazables sin tocar las reglas del negocio.
+          </p>
+          <ul class="lista-tecnica" role="list">
+            <li><strong>Go 1.26 sin CGO</strong> · <code>go:embed</code> para la SPA · binario único <code>-trimpath -ldflags "-s -w"</code></li>
+            <li><strong>SQLite WAL</strong> · EXPLAIN QUERY PLAN con 0 TABLE SCAN en todas las consultas nuevas</li>
+            <li><strong>Dinero en int64</strong> (centavos, <code>dominio.Centavos</code>) — jamás punto flotante</li>
+            <li><strong>RBAC de 4 roles</strong> · Contador, Tesorero, Administrador y Auditor</li>
+          </ul>
+          <p><a class="enlace-inline" href="https://github.com/gabriel-bory/balanza/blob/main/docs/arquitectura.md">Documentación completa de arquitectura →</a></p>
+        </div>
+        <div class="esquema" role="img" aria-label="Esquema: la SPA en el navegador llama a la API v1 del binario Balanza, que a través de puertos alimenta el dominio y persiste en SQLite">
+          <p class="esquema-capa">🌐 Navegador · SPA (sin dependencias)</p>
+          <p class="esquema-flecha" aria-hidden="true">▼&nbsp;&nbsp;HTTP local · JSON · sesión + CSRF</p>
+          <p class="esquema-capa">⚙️ Binario Balanza · API /v1 + middleware</p>
+          <p class="esquema-flecha" aria-hidden="true">▼&nbsp;&nbsp;puertos.Almacen / AlmacenTx</p>
+          <p class="esquema-capa">🧭 Dominio puro · invariantes INV-* · int64</p>
+          <p class="esquema-flecha" aria-hidden="true">▼&nbsp;&nbsp;adaptador SQLite (WAL)</p>
+          <p class="esquema-capa">💾 balanza.db · migraciones 0001–0006</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ Calidad verificada ══════════ -->
+    <section class="seccion" aria-labelledby="t-calidad">
+      <div class="contenedor">
+        <h2 id="t-calidad">Calidad verificada, no prometida</h2>
+        <p class="intro-seccion">Batería ISO/IEC 25010 re-ejecutada sin caché sobre el binario
+        final (informe completo en <a class="enlace-inline" href="https://github.com/gabriel-bory/balanza/blob/main/audit-docs/05-REPORTE-PRUEBAS-ISO25010.md">audit-docs</a>).</p>
+        <dl class="metricas">
+          <div><dt>Pruebas Go</dt><dd data-num>60/60</dd></div>
+          <div><dt>Escenarios Gherkin</dt><dd data-num>48</dd></div>
+          <div><dt>E2E Playwright</dt><dd data-num>76/76</dd></div>
+          <div><dt>golangci-lint</dt><dd data-num>0</dd></div>
+          <div><dt>govulncheck</dt><dd data-num>0 CVE</dd></div>
+          <div><dt>TABLE SCAN</dt><dd data-num>0</dd></div>
+          <div><dt>axe-core WCAG 2.2 AA</dt><dd data-num>0 graves</dd></div>
+          <div><dt>Errores de consola JS</dt><dd data-num>0</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ══════════ Descarga e inicio rápido ══════════ -->
+    <section class="seccion fondoteal" aria-labelledby="t-descarga">
+      <div class="contenedor">
+        <h2 id="t-descarga">Descarga e inicio en un minuto</h2>
+        <p class="intro-seccion clara">Descarga el binario para tu sistema desde
+        <a class="enlace-inline clara" href="https://github.com/gabriel-bory/balanza/releases" rel="noopener">GitHub&nbsp;Releases</a>,
+        dale permiso de ejecución y arráncalo. Nada más.</p>
+        <pre class="codigo"><code># Linux (también hay binarios de Windows y macOS en Releases)
+curl -LO https://github.com/gabriel-bory/balanza/releases/latest/download/balanza-linux-amd64
+chmod +x balanza-linux-amd64
+./balanza-linux-amd64            # UI y API en http://localhost:3000
+
+# O compila desde el código (Go 1.26+):
+git clone https://github.com/gabriel-bory/balanza.git
+cd balanza &amp;&amp; go run .          # login: ernesto / Balanza*2026</code></pre>
+        <ul class="lista-tecnica clara" role="list">
+          <li><strong>-tls-auto</strong> — HTTPS local con certificado autofirmado (LAN de la MIPYME)</li>
+          <li><strong>-dir datos</strong> — directorio de base, claves y respaldos (portable: copia el directorio y la unidad viaja contigo)</li>
+          <li><strong>-resembrar</strong> — restablece el escenario demo para practicar</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ Documentación ══════════ -->
+    <section class="seccion" aria-labelledby="t-docs">
+      <div class="contenedor">
+        <h2 id="t-docs">Documentación</h2>
+        <ul class="rejilla-docs" role="list">
+          <li><a href="https://github.com/gabriel-bory/balanza/blob/main/docs/arquitectura.md"><strong>Arquitectura</strong><span>Hexágono, ADR y ciclos de vida (Mermaid)</span></a></li>
+          <li><a href="https://github.com/gabriel-bory/balanza/blob/main/docs/modelo-datos.md"><strong>Modelo de datos</strong><span>ER, índices y ciclo de vida</span></a></li>
+          <li><a href="https://github.com/gabriel-bory/balanza/blob/main/docs/flujos.md"><strong>Flujos de negocio</strong><span>De la factura al cierre, extremo a extremo</span></a></li>
+          <li><a href="https://github.com/gabriel-bory/balanza/blob/main/docs/navegacion.md"><strong>Navegación</strong><span>Vistas, estados y permisos por rol</span></a></li>
+          <li><a href="https://github.com/gabriel-bory/balanza/blob/main/docs/seguridad.md"><strong>Seguridad</strong><span>OWASP, criptografía y límites honestos</span></a></li>
+          <li><a href="https://github.com/gabriel-bory/balanza/blob/main/docs/pruebas.md"><strong>Pruebas</strong><span>Batería completa y matriz de auditoría</span></a></li>
+          <li><a href="https://github.com/gabriel-bory/balanza/blob/main/audit-docs/06-CERTIFICACION-FINAL.md"><strong>Certificación</strong><span>Veredicto y trazabilidad completa</span></a></li>
+          <li><a href="https://github.com/gabriel-bory/balanza/blob/main/CONTRIBUTING.md"><strong>Contribuir</strong><span>Reglas del proyecto y cómo correr todo</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════ Pie ══════════ -->
+  <footer class="pie">
+    <div class="contenedor">
+      <p><strong>Balanza</strong> · contabilidad offline-first para MIPYMES cubanas ·
+        <a href="https://github.com/gabriel-bory/balanza" rel="noopener">gabriel-bory/balanza</a></p>
+      <p class="nota-silenciosa">Sitio estático sin dependencias — se sirve igual desde GitHub
+        Pages o Netlify. Código © 2026 Gabriel Bory; consulte el archivo
+        <a href="https://github.com/gabriel-bory/balanza/blob/main/LICENSE">LICENSE</a> del repositorio.</p>
+    </div>
+  </footer>
+</body>
+</html>
