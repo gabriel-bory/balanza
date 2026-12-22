@@ -23,9 +23,13 @@ permissions:
 
 jobs:
   # ── Go: vet + lint + pruebas + build del binario ──────────────────────────
+  # ubuntu-24.04 fijado por reproducibilidad: la certificación local usa
+  # exactamente estas versiones (Go 1.26.12, golangci-lint 2.6.2,
+  # Playwright 1.57.0 + Chromium 1200) y ubuntu-latest ya resuelve a 26.04,
+  # que Playwright 1.57 aún no soporta para --with-deps.
   go:
     name: Go · vet + lint + test + build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,10 +52,12 @@ jobs:
       - name: go test -count=1 (sin caché, como en certificación)
         run: go test ./... -count=1
 
+      # No existe acción oficial de govulncheck: se instala y ejecuta directo
+      # (misma versión v1.11.0 que la certificación local).
       - name: govulncheck (0 vulnerabilidades)
-        uses: golang/go-vulncheck-action@v1
-        with:
-          go-version-input: "1.26.12"
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          govulncheck ./...
 
       - name: build (binario único -trimpath -s -w)
         run: go build -trimpath -ldflags "-s -w" -o balanza .
@@ -71,7 +77,7 @@ jobs:
   # ── E2E: Playwright + axe-core (76 pruebas, 4 roles, escritorio y móvil) ──
   e2e:
     name: E2E · Playwright + axe-core
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
