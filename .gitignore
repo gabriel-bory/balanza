@@ -18,3 +18,4 @@ node_modules/
 # Sistema
 .DS_Store
 Thumbs.db
+.zcode-site/
