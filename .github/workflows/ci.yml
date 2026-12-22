@@ -43,11 +43,13 @@ jobs:
       - name: go vet
         run: go vet ./...
 
+      # golangci-lint 2.6.2 compilado desde fuente con Go 1.26.12, igual que en
+      # la certificación local: el binario oficial viene construido con go1.25
+      # y se niega a cargar un proyecto que fija go 1.26.12.
       - name: golangci-lint (configuración estándar, 0 avisos)
-        uses: golangci/golangci-lint-action@v7
-        with:
-          version: v2.6.2
-          args: --timeout 5m
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.6.2
+          golangci-lint run --timeout 5m
 
       - name: go test -count=1 (sin caché, como en certificación)
         run: go test ./... -count=1
